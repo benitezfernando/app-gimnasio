@@ -1,0 +1,11 @@
+-- La migración 20261018120000_exercise_alias creó "ExerciseAlias" sin activar
+-- RLS (olvido: todas las demás tablas lo hacen, ver
+-- 20260907210000_enable_rls_deny_all). Supabase lo avisó el 2026-11-08:
+-- "rls_disabled_in_public". Con RLS desactivado, cualquiera con la URL del
+-- proyecto y la clave anon (pública por diseño) podía leer, editar y borrar
+-- los alias vía PostgREST sin pasar por NestJS.
+--
+-- Mismo criterio que el resto: RLS sin ninguna política = deny-all para
+-- `anon` y `authenticated`. NestJS conecta con el rol `postgres`
+-- (rolbypassrls), así que Prisma no se ve afectado.
+ALTER TABLE "public"."ExerciseAlias" ENABLE ROW LEVEL SECURITY;
