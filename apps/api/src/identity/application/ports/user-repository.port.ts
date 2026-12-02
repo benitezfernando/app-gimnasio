@@ -8,6 +8,8 @@ export interface UserRecord {
   nombre: string;
   role: Role;
   activo: boolean;
+  /** Solo si se pidió `conProfesores` (alumnos: sus profesores de cartera). */
+  profesores?: Array<{ id: string; nombre: string }>;
 }
 
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
@@ -15,7 +17,11 @@ export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
 export interface UserRepositoryPort {
   findByAuthUserId(authUserId: string): Promise<UserRecord | null>;
   findByGymIdAndUsername(gymId: string, username: string): Promise<UserRecord | null>;
-  findByGymId(gymId: string, role?: Role): Promise<UserRecord[]>;
+  findByGymId(
+    gymId: string,
+    role?: Role,
+    opciones?: { conProfesores?: boolean },
+  ): Promise<UserRecord[]>;
   findById(id: string): Promise<UserRecord | null>;
   deactivate(id: string): Promise<UserRecord>;
   reactivate(id: string): Promise<UserRecord>;

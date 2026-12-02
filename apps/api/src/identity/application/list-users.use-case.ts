@@ -28,6 +28,7 @@ export class ListUsersUseCase {
     const usuarios = await this.userRepository.findByGymId(
       requireGymId(input.invocadoPor),
       input.role,
+      { conProfesores: true },
     );
     return usuarios.filter((usuario) => usuario.id !== input.invocadoPor.id);
   }

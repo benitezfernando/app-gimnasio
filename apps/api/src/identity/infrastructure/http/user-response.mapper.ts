@@ -7,6 +7,7 @@ export interface UserResponse {
   nombre: string;
   role: UserRecord['role'];
   activo: boolean;
+  profesores?: Array<{ id: string; nombre: string }>;
 }
 
 export function toUserResponse(user: UserRecord): UserResponse {
@@ -17,5 +18,6 @@ export function toUserResponse(user: UserRecord): UserResponse {
     nombre: user.nombre,
     role: user.role,
     activo: user.activo,
+    ...(user.profesores ? { profesores: user.profesores } : {}),
   };
 }

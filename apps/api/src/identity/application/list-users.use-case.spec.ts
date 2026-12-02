@@ -55,7 +55,9 @@ describe('ListUsersUseCase', () => {
 
     const resultado = await useCase.execute({ invocadoPor: admin });
 
-    expect(userRepository.findByGymId).toHaveBeenCalledWith('gym-1', undefined);
+    expect(userRepository.findByGymId).toHaveBeenCalledWith('gym-1', undefined, {
+      conProfesores: true,
+    });
     expect(resultado).toEqual(usuariosDelGym);
   });
 
@@ -81,7 +83,9 @@ describe('ListUsersUseCase', () => {
 
     const resultado = await useCase.execute({ invocadoPor: admin, role: Role.ALUMNO });
 
-    expect(userRepository.findByGymId).toHaveBeenCalledWith('gym-1', Role.ALUMNO);
+    expect(userRepository.findByGymId).toHaveBeenCalledWith('gym-1', Role.ALUMNO, {
+      conProfesores: true,
+    });
     expect(resultado).toEqual([usuariosDelGym[1]]);
   });
 });

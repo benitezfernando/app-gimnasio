@@ -31,12 +31,31 @@ export class PrismaUserRepository implements UserRepositoryPort {
     return user ? this.toRecord(user) : null;
   }
 
-  async findByGymId(gymId: string, role?: Role): Promise<UserRecord[]> {
+  async findByGymId(
+    gymId: string,
+    role?: Role,
+    opciones?: { conProfesores?: boolean },
+  ): Promise<UserRecord[]> {
+    const where = { gymId, ...(role ? { role: role as unknown as PrismaRole } : {}) };
+    const orderBy = { nombre: 'asc' as const };
+    if (!opciones?.conProfesores) {
+      const users = await this.prisma.user.findMany({ where, orderBy });
+      return users.map((u) => this.toRecord(u));
+    }
     const users = await this.prisma.user.findMany({
-      where: { gymId, ...(role ? { role: role as unknown as PrismaRole } : {}) },
-      orderBy: { nombre: 'asc' },
+      where,
+      orderBy,
+      include: {
+        profesoresAsignados: {
+          select: { profesor: { select: { id: true, nombre: true } } },
+          orderBy: { profesor: { nombre: 'asc' } },
+        },
+      },
     });
-    return users.map((u) => this.toRecord(u));
+    return users.map((u) => ({
+      ...this.toRecord(u),
+      profesores: u.profesoresAsignados.map((v) => v.profesor),
+    }));
   }
 
   async findById(id: string): Promise<UserRecord | null> {
