@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Spinner } from '@/components/ui/spinner';
 import { useConfirm } from '@/components/confirm-dialog';
 import { DayExercisesList } from './day-exercises-list';
-import { ImportTemplateDayDialog } from './import-template-day-dialog';
+import { TraerPlantillaSelect } from './traer-plantilla-select';
 import { DiaEnEdicion, PlantillaParaImportar } from '../lib/routine-types';
 import {
   MAX_DIAS,
@@ -62,7 +62,6 @@ export function RoutineDaysEditor({
   );
   const [activoUid, setActivoUid] = useState(() => (diasIniciales[0] ?? dias[0]).uid);
   const [vincular, setVincular] = useState(false);
-  const [dialogoAbierto, setDialogoAbierto] = useState(false);
 
   const indiceActivo = Math.max(
     0,
@@ -99,6 +98,15 @@ export function RoutineDaysEditor({
     const siguientes = restantes.length > 0 ? restantes : [crearDiaVacio()];
     setDias(siguientes);
     setActivoUid(siguientes[Math.max(0, indiceActivo - 1)].uid);
+  }
+
+  async function confirmarReemplazoDePlantilla() {
+    if (totalEjercicios(dias) === 0) return true;
+    return confirmar({
+      titulo: '¿Reemplazar los días actuales?',
+      descripcion: 'Traer una plantilla completa pisa los días y ejercicios que tenés cargados.',
+      confirmarLabel: 'Reemplazar',
+    });
   }
 
   function importar(plantilla: PlantillaParaImportar, seleccion: SeleccionImportacion) {
@@ -214,17 +222,19 @@ export function RoutineDaysEditor({
         }
       />
 
+      {importacion && (
+        <TraerPlantillaSelect
+          plantillas={importacion.plantillas}
+          confirmarReemplazo={confirmarReemplazoDePlantilla}
+          onImportar={(plantilla) => importar(plantilla, { diaId: 'todos', reemplazarUid: null })}
+        />
+      )}
+
       <div className="flex flex-wrap gap-2">
         {!variosDias && (
           <Button type="button" variant="outline" size="sm" onClick={agregar}>
             <Plus data-icon="inline-start" aria-hidden />
             Agregar día
-          </Button>
-        )}
-        {importacion && (
-          <Button type="button" variant="outline" size="sm" onClick={() => setDialogoAbierto(true)}>
-            <Download data-icon="inline-start" aria-hidden />
-            Traer de plantilla
           </Button>
         )}
       </div>
@@ -276,20 +286,6 @@ export function RoutineDaysEditor({
         {guardando && <Spinner data-icon="inline-start" />}
         {guardando ? 'Guardando...' : textoGuardar}
       </Button>
-
-      {importacion && (
-        <ImportTemplateDayDialog
-          key={dialogoAbierto ? 'abierto' : 'cerrado'}
-          abierto={dialogoAbierto}
-          onAbiertoChange={setDialogoAbierto}
-          plantillas={importacion.plantillas}
-          diasActuales={dias
-            .filter((d) => d.ejercicios.length > 0 || d.id)
-            .map((d) => ({ uid: d.uid, numero: dias.indexOf(d) + 1 }))}
-          puedeAgregar={dias.length < MAX_DIAS}
-          onImportar={importar}
-        />
-      )}
     </div>
   );
 }
