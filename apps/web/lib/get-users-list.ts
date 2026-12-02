@@ -7,6 +7,7 @@ export interface UserRow {
   nombre: string;
   role: 'ADMIN' | 'PROFESOR' | 'ALUMNO';
   activo: boolean;
+  profesores?: Array<{ id: string; nombre: string }>;
 }
 
 /** `React.cache` memoiza por request por si más de un componente del render la pide. */

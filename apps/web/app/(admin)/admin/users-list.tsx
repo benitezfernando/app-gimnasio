@@ -17,6 +17,7 @@ interface UserRow {
   nombre: string;
   role: 'ADMIN' | 'PROFESOR' | 'ALUMNO';
   activo: boolean;
+  profesores?: Array<{ id: string; nombre: string }>;
 }
 
 type FiltroRol = 'TODOS' | UserRow['role'];

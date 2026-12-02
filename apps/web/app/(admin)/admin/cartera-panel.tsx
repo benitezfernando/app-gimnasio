@@ -13,6 +13,13 @@ interface UserRow {
   nombre: string;
   role: 'ADMIN' | 'PROFESOR' | 'ALUMNO';
   activo: boolean;
+  /** Profesores de cartera: vienen en el listado, así no hace falta pedirlos uno por uno. */
+  profesores?: ProfesorRef[];
+}
+
+interface ProfesorRef {
+  id: string;
+  nombre: string;
 }
 
 /**
@@ -33,7 +40,7 @@ export function CarteraPanel({
   profesoresDelGym: UserRow[];
 }) {
   const [abierto, setAbierto] = useState(false);
-  const [asignados, setAsignados] = useState<UserRow[] | null>(null);
+  const [asignados, setAsignados] = useState<ProfesorRef[] | null>(alumno.profesores ?? null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profesorSeleccionado, setProfesorSeleccionado] = useState('');
@@ -42,7 +49,7 @@ export function CarteraPanel({
     setCargando(true);
     setError(null);
     try {
-      const datos = await browserApiFetch<UserRow[]>(`users/${alumno.id}/profesores`);
+      const datos = await browserApiFetch<ProfesorRef[]>(`users/${alumno.id}/profesores`);
       setAsignados(datos);
     } catch (err) {
       setError(err instanceof BrowserApiError ? err.message : 'Error cargando profesores.');
@@ -86,13 +93,20 @@ export function CarteraPanel({
 
   return (
     <div className="mt-2">
+      <p className="text-sm text-foreground" data-testid="profesores-asignados">
+        {asignados === null
+          ? 'Cargando profesores...'
+          : asignados.length > 0
+            ? asignados.map((p) => p.nombre).join(', ')
+            : 'Sin profesor asignado'}
+      </p>
       <Button
         variant="ghost"
         size="sm"
         onClick={toggle}
         className="text-primary-soft hover:text-primary-soft"
       >
-        Profesores {abierto ? '▲' : '▼'}
+        Gestionar profesores {abierto ? '▲' : '▼'}
       </Button>
 
       {abierto && (
