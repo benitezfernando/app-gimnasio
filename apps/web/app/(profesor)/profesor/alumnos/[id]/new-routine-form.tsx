@@ -81,8 +81,9 @@ export function NewRoutineForm({
         onGuardar={asignar}
         guardando={guardando}
         error={error}
-        textoGuardar={reemplazaRutinaVigente ? 'Reemplazar rutina' : 'Asignar rutina'}
+        textoGuardar={reemplazaRutinaVigente ? 'Reemplazar rutina' : 'Guardar cambios'}
         permiteGuardarVacio={false}
+        soloSiHayCambios
         importacion={{
           plantillas,
           onPlantillaCompletaImportada: (nombrePlantilla) =>

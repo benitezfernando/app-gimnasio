@@ -15,6 +15,7 @@ import {
   moverEjercicioADia,
   totalEjercicios,
   esRutinaPersonalizada,
+  firmaDeDias,
 } from './routine-days';
 import { DiaEnEdicion, EjercicioEnEdicion, PlantillaParaImportar } from './routine-types';
 
@@ -384,5 +385,71 @@ describe('esRutinaPersonalizada', () => {
 
   it('una rutina sin días no es personalizada', () => {
     expect(esRutinaPersonalizada([])).toBe(false);
+  });
+});
+
+describe('firmaDeDias', () => {
+  const ejercicio = (exerciseId: string, extra: Partial<EjercicioEnEdicion> = {}) => ({
+    uid: Math.random().toString(),
+    exerciseId,
+    nombre: exerciseId,
+    imageUrl: null,
+    series: 3,
+    repeticiones: 10,
+    peso: null,
+    notas: null,
+    ...extra,
+  });
+  const dia = (
+    ejercicios: EjercicioEnEdicion[],
+    extra: Partial<DiaEnEdicion> = {},
+  ): DiaEnEdicion => ({
+    uid: Math.random().toString(),
+    vinculadoADiaId: null,
+    vinculoEtiqueta: null,
+    importadoDeDiaId: null,
+    ejercicios,
+    ...extra,
+  });
+
+  it('es igual para el mismo contenido aunque cambien los uids, ids y nombres a mostrar', () => {
+    const a = [dia([ejercicio('ex-1')], { id: 'd-1' })];
+    const b = [dia([ejercicio('ex-1', { nombre: 'Otro nombre', imageUrl: 'x.jpg' })])];
+    expect(firmaDeDias(a)).toBe(firmaDeDias(b));
+  });
+
+  it('cambia si cambia un valor, el orden, un ejercicio, un día o el vínculo', () => {
+    const base = [dia([ejercicio('ex-1'), ejercicio('ex-2')])];
+    const firma = firmaDeDias(base);
+
+    expect(firmaDeDias([dia([ejercicio('ex-1', { series: 4 }), ejercicio('ex-2')])])).not.toBe(
+      firma,
+    );
+    expect(firmaDeDias([dia([ejercicio('ex-1', { peso: 20 }), ejercicio('ex-2')])])).not.toBe(
+      firma,
+    );
+    expect(firmaDeDias([dia([ejercicio('ex-2'), ejercicio('ex-1')])])).not.toBe(firma);
+    expect(firmaDeDias([dia([ejercicio('ex-1')])])).not.toBe(firma);
+    expect(firmaDeDias([...base, dia([])])).not.toBe(firma);
+    expect(
+      firmaDeDias([dia([ejercicio('ex-1'), ejercicio('ex-2')], { vinculadoADiaId: 'p-1' })]),
+    ).not.toBe(firma);
+  });
+
+  it('volver al valor original deja la firma como estaba', () => {
+    const original = [dia([ejercicio('ex-1')])];
+    const editado = [dia([ejercicio('ex-1', { series: 5 })])];
+    const revertido = [dia([ejercicio('ex-1', { series: 3 })])];
+
+    expect(firmaDeDias(editado)).not.toBe(firmaDeDias(original));
+    expect(firmaDeDias(revertido)).toBe(firmaDeDias(original));
+  });
+
+  it('peso y notas ausentes son lo mismo que null', () => {
+    const conNull = [dia([ejercicio('ex-1', { peso: null, notas: null })])];
+    const sinCampos = [
+      dia([{ ...ejercicio('ex-1'), peso: undefined as never, notas: undefined as never }]),
+    ];
+    expect(firmaDeDias(sinCampos)).toBe(firmaDeDias(conNull));
   });
 });

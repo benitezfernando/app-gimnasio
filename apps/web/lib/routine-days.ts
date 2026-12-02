@@ -256,6 +256,26 @@ export function aPlantillaParaImportar(
   };
 }
 
+/**
+ * Contenido que se guarda de una lista de días, sin lo que es solo de la
+ * pantalla (uids, ids, nombres, imágenes). Dos listas con la misma firma
+ * guardarían exactamente lo mismo: sirve para saber si hay cambios.
+ */
+export function firmaDeDias(dias: DiaEnEdicion[]): string {
+  return JSON.stringify(
+    dias.map((d) => [
+      d.vinculadoADiaId ?? null,
+      d.ejercicios.map((e) => [
+        e.exerciseId,
+        e.series,
+        e.repeticiones,
+        e.peso ?? null,
+        e.notas ?? null,
+      ]),
+    ]),
+  );
+}
+
 /** Clave para remontar el editor cuando el servidor devuelve otra estructura (ids nuevos tras guardar). */
 export function claveDeVersion(dias: DiaEnEdicion[]): string {
   return dias

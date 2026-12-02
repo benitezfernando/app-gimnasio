@@ -21,6 +21,7 @@ import {
   aplicarNombreAEjercicio,
   crearDiaVacio,
   eliminarDia,
+  firmaDeDias,
   importarDePlantilla,
   moverDia,
   moverEjercicioADia,
@@ -39,6 +40,7 @@ export function RoutineDaysEditor({
   error,
   textoGuardar = 'Guardar',
   permiteGuardarVacio = true,
+  soloSiHayCambios = false,
   importacion,
   puedeRenombrar = true,
 }: {
@@ -48,6 +50,8 @@ export function RoutineDaysEditor({
   error: string | null;
   textoGuardar?: string;
   permiteGuardarVacio?: boolean;
+  /** Deshabilita Guardar hasta que haya algo distinto de lo guardado (`diasIniciales`). */
+  soloSiHayCambios?: boolean;
   importacion?: ImportacionDePlantillas;
   puedeRenombrar?: boolean;
 }) {
@@ -67,6 +71,11 @@ export function RoutineDaysEditor({
   const activo = dias[indiceActivo];
   const total = totalEjercicios(dias);
   const variosDias = dias.length >= 2;
+  // Se compara contra `diasIniciales` en cada render: tras guardar, el servidor
+  // devuelve lo guardado y el botón vuelve solo a "sin cambios". Sin días
+  // iniciales, el estado de partida es un único día vacío.
+  const firmaGuardada = firmaDeDias(diasIniciales.length > 0 ? diasIniciales : [crearDiaVacio()]);
+  const sinCambios = soloSiHayCambios && !vincular && firmaDeDias(dias) === firmaGuardada;
 
   function agregar() {
     const siguientes = agregarDia(dias);
@@ -257,8 +266,12 @@ export function RoutineDaysEditor({
         data-guia="editor-guardar"
         onClick={() => onGuardar(dias, { vincular })}
         disabled={
-          guardando || total > MAX_EJERCICIOS_TOTALES || (total === 0 && !permiteGuardarVacio)
+          guardando ||
+          total > MAX_EJERCICIOS_TOTALES ||
+          (total === 0 && !permiteGuardarVacio) ||
+          sinCambios
         }
+        title={sinCambios ? 'No hay cambios para guardar' : undefined}
       >
         {guardando && <Spinner data-icon="inline-start" />}
         {guardando ? 'Guardando...' : textoGuardar}

@@ -63,7 +63,8 @@ export function InstanceEditor({
         onGuardar={guardar}
         guardando={guardando}
         error={error}
-        textoGuardar="Guardar rutina"
+        textoGuardar="Guardar cambios"
+        soloSiHayCambios
         importacion={{ plantillas }}
         puedeRenombrar={puedeRenombrar}
       />
