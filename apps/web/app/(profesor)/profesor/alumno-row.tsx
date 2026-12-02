@@ -57,6 +57,11 @@ export function AlumnoRow({ alumno }: { alumno: AlumnoRow }) {
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           {!alumno.activo && <Badge variant="secondary">Inactivo</Badge>}
+          {alumno.activo && (
+            <Button asChild size="sm">
+              <Link href={`/profesor/alumnos/${alumno.id}`}>Asignar Rutina</Link>
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => setEditando(!editando)}>
             Editar
           </Button>
